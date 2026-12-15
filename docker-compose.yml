@@ -1,0 +1,31 @@
+
+services:
+  mongodb:
+    image: mongo:8.0
+    restart: always
+    volumes:
+      - edutrack_data:/data/db
+
+  backend:
+    build: ./server
+    container_name: edutrack-backend
+    restart: always
+    ports:
+      - "5000:5000"
+    environment:
+      PORT: 5000
+      MONGO_URI: mongodb://mongodb:27017/edutrack
+    depends_on:
+      - mongodb
+
+  frontend:
+    build: ./client
+    container_name: edutrack-frontend
+    restart: always
+    ports:
+      - "4173:80"
+    depends_on:
+      - backend
+
+volumes:
+  edutrack_data:
