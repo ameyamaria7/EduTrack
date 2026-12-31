@@ -150,6 +150,9 @@ function App() {
           <div>
             <h2>Dashboard</h2>
             <p>Welcome back, Admin! Here's your overview.</p>
+            <p style={{ color: '#16a34a', fontWeight: '600', marginTop: '6px' }}>
+              🚀 AWS Deployment Verified
+            </p>
           </div>
           <div className="admin">👤 Administrator</div>
         </header>
