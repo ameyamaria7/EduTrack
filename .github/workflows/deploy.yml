@@ -1,3 +1,4 @@
+
 name: Deploy EduTrack to AWS
 
 on:
@@ -5,19 +6,39 @@ on:
     branches:
       - main
 
+permissions:
+  id-token: write
+  contents: read
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Deploy to AWS EC2
-        uses: appleboy/ssh-action@v1.2.0
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
         with:
-          host: ${{ secrets.EC2_HOST }}
-          username: ${{ secrets.EC2_USER }}
-          key: ${{ secrets.EC2_SSH_KEY }}
-          script: |
-            cd ~/EduTrack
-            git pull --ff-only origin main
-            sudo docker compose up -d --build --remove-orphans
-            sudo docker compose ps
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ap-southeast-2
+
+      - name: Deploy through AWS Systems Manager
+        run: |
+          COMMAND_ID=$(aws ssm send-command \
+            --instance-ids "i-0b16e3e4f1a666f03" \
+            --document-name "AWS-RunShellScript" \
+            --comment "Deploy EduTrack from GitHub Actions" \
+            --parameters 'commands=["cd /home/ubuntu/EduTrack && git pull --ff-only origin main && sudo docker compose up -d --build --remove-orphans && sudo docker compose ps"]' \
+            --query "Command.CommandId" \
+            --output text)
+
+          echo "SSM Command ID: $COMMAND_ID"
+
+          aws ssm wait command-executed \
+            --command-id "$COMMAND_ID" \
+            --instance-id "i-0b16e3e4f1a666f03"
+
+          aws ssm get-command-invocation \
+            --command-id "$COMMAND_ID" \
+            --instance-id "i-0b16e3e4f1a666f03" \
+            --query "StandardOutputContent" \
+            --output text
