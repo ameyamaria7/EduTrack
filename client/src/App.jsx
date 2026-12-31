@@ -149,7 +149,7 @@ function App() {
         <header className="topbar">
           <div>
             <h2>Dashboard</h2>
-            <p>Welcome back, Admin! Here's your overview.</p>
+            <p>Welcome back, Admin! Here's your EduTrack overview. 🚀</p>
             <p style={{ color: '#16a34a', fontWeight: '600', marginTop: '6px' }}>
               🚀 AWS Deployment Verified
             </p>
